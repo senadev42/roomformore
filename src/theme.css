@@ -94,7 +94,27 @@ input {
   background: var(--yellow-soft);
 }
 
+.project-row {
+  position: relative;
+}
+
+.remove-button {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: var(--control);
+  padding: 0;
+  color: var(--text-quiet);
+  opacity: 0;
+}
+
+.project-row:hover .remove-button:enabled,
+.remove-button:focus-visible {
+  opacity: 1;
+}
+
 .project-item-name {
+  margin-right: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -124,6 +144,11 @@ input {
 
 .add-project {
   padding: 8px;
+}
+
+.add-project p {
+  padding: 0 8px 8px;
+  overflow-wrap: anywhere;
 }
 
 .add-project input {
@@ -281,6 +306,27 @@ input {
   color: var(--text);
 }
 
+/* Fits Quick and Build; Done sits at the end of the same width. */
+.actions-main {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 172px;
+}
+
+.quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--yellow);
+}
+
 .main-button {
   flex: none;
   width: 88px;
@@ -360,22 +406,26 @@ input {
   opacity: 1;
 }
 
-.environment-header {
+.tools-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.environment-header h2 {
+.tools-header h2 {
   font: inherit;
 }
 
-.environment-report {
-  min-height: 11em;
-  font: inherit;
+.tools {
+  min-height: 8em;
   line-height: 1.55;
   color: var(--text-quiet);
   user-select: text;
+}
+
+.tools div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
 }
 
 .help {

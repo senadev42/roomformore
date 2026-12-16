@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { api, type Settings } from "../lib/api";
+import { api, type Settings, type Tool } from "../lib/api";
 import { Actions } from "./Actions";
 
 const PAGES = ["Settings", "Help"] as const;
 
-export function SettingsView({ onClose }: { onClose: () => void }) {
+type Props = {
+  settings: Settings;
+  onChange: (settings: Settings) => void;
+  onClose: () => void;
+};
+
+export function SettingsView({ settings, onChange, onClose }: Props) {
   const [page, setPage] = useState<(typeof PAGES)[number]>("Settings");
 
   useEffect(() => {
@@ -27,7 +33,7 @@ export function SettingsView({ onClose }: { onClose: () => void }) {
         ))}
       </nav>
       <div className="page-body" key={page}>
-        {page === "Settings" ? <SettingsPage /> : <HelpPage />}
+        {page === "Settings" ? <SettingsPage settings={settings} onChange={onChange} /> : <HelpPage />}
       </div>
       <Actions settingsOpen onToggleSettings={onClose}>
         <button className="main-button done-button" onClick={onClose}>
@@ -38,29 +44,16 @@ export function SettingsView({ onClose }: { onClose: () => void }) {
   );
 }
 
-function SettingsPage() {
-  const [settings, setSettings] = useState<Settings>();
-
-  useEffect(() => {
-    api.getSettings().then(setSettings);
-  }, []);
-
-  if (!settings) return null;
-
-  function change(changes: Partial<Settings>) {
-    const next = { ...settings!, ...changes };
-    setSettings(next);
-    void api.saveSettings(next);
-  }
-
+function SettingsPage({ settings, onChange }: Pick<Props, "settings" | "onChange">) {
   return (
     <>
       <label className="field">
         Where should finished installers go?
         <input
           value={settings.distRoot}
+          placeholder="An installers folder where Cargo builds"
           spellCheck={false}
-          onChange={(event) => change({ distRoot: event.target.value })}
+          onChange={(event) => onChange({ ...settings, distRoot: event.target.value })}
         />
       </label>
       <label className="field">
@@ -69,33 +62,40 @@ function SettingsPage() {
           value={settings.targetDir}
           placeholder="CARGO_TARGET_DIR, or the project's own folder"
           spellCheck={false}
-          onChange={(event) => change({ targetDir: event.target.value })}
+          onChange={(event) => onChange({ ...settings, targetDir: event.target.value })}
         />
       </label>
-      <Environment />
+      <BuildTools />
     </>
   );
 }
 
-function Environment() {
-  const [report, setReport] = useState<string>();
+function BuildTools() {
+  const [tools, setTools] = useState<Tool[]>();
 
   function check() {
-    setReport(undefined);
-    api.checkEnv().then(setReport, (e) => setReport(String(e)));
+    setTools(undefined);
+    void api.checkEnv().then(setTools);
   }
 
   useEffect(check, []);
 
   return (
     <section className="field">
-      <div className="environment-header">
+      <div className="tools-header">
         <h2>What's installed</h2>
-        <button className="link-button" disabled={!report} onClick={check}>
+        <button className="link-button" disabled={!tools} onClick={check}>
           Check again
         </button>
       </div>
-      <pre className="environment-report">{report ?? "Checking…"}</pre>
+      <dl className="tools">
+        {tools?.map(([name, version]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{version ?? "Not found"}</dd>
+          </div>
+        )) ?? "Checking…"}
+      </dl>
     </section>
   );
 }
@@ -120,6 +120,18 @@ function HelpPage() {
 
       <dt>Why is the first build slow?</dt>
       <dd>Every Rust dependency is compiled once. Later builds reuse them.</dd>
+
+      <dt>What does Quick do?</dt>
+      <dd>
+        Skips the slow final optimisation. Use it for testing, and turn it off for anything you
+        share. The first quick build is still slow.
+      </dd>
+
+      <dt>Can it build a plain web app?</dt>
+      <dd>
+        Yes, any Vite app that doesn't need its own server. It's wrapped in a small native window,
+        and the project itself isn't changed.
+      </dd>
 
       <dt>Can I build from a terminal?</dt>
       <dd>

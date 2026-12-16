@@ -8,13 +8,15 @@ type Props = {
   run: Run;
   /** Another project can be the one that's building. */
   busy: boolean;
+  quick: boolean;
+  onQuickChange: (quick: boolean) => void;
   onBuild: () => void;
   onCancel: () => void;
   onOpenSettings: () => void;
 };
 
 export function ProjectView(props: Props) {
-  const { project, run, busy, onBuild, onCancel, onOpenSettings } = props;
+  const { project, run, busy, quick, onQuickChange, onBuild, onCancel, onOpenSettings } = props;
 
   return (
     <main className="page">
@@ -42,13 +44,22 @@ export function ProjectView(props: Props) {
         })}
       </ol>
 
-      <Log key={project.id} lines={run.log} />
+      <Log key={project.path} lines={run.log} />
 
       <Actions
         aside={<Outcome run={run} onCancel={onCancel} />}
         settingsOpen={false}
         onToggleSettings={onOpenSettings}
       >
+        <label className="quick" title="Much faster builds, for testing">
+          <input
+            type="checkbox"
+            checked={quick}
+            disabled={busy}
+            onChange={(event) => onQuickChange(event.target.checked)}
+          />
+          Quick
+        </label>
         <button className="main-button build-button" disabled={busy} onClick={onBuild}>
           Build
         </button>
@@ -70,8 +81,8 @@ function Outcome({ run, onCancel }: { run: Run; onCancel: () => void }) {
   if (run.status === "ok" && artifact) {
     return (
       <p className="outcome">
-        <span className="outcome-file">{artifact.split("\\").pop()}</span>
-        <button className="link-button" onClick={() => api.openOutput(artifact)}>
+        <span className="outcome-file">{artifact.split(/[\\/]/).pop()}</span>
+        <button className="link-button" onClick={() => api.showInstaller(artifact)}>
           Open folder
         </button>
       </p>

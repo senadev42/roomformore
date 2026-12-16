@@ -1,6 +1,7 @@
 //! Programs started from WSL get the Windows environment as it was when WSL
 //! started, so anything installed since is missing. The registry is current.
 
+use std::path::PathBuf;
 use std::process::Command;
 
 /// The process's own value wins; the registry fills in what it lacks.
@@ -9,6 +10,15 @@ pub fn var(name: &str) -> Option<String> {
         .ok()
         .or_else(|| registry::values(name).pop())
         .filter(|value| !value.is_empty())
+}
+
+/// Where things go that have no better place.
+pub fn cache_dir() -> PathBuf {
+    let base = var("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .or_else(|| Some(PathBuf::from(var("HOME")?).join(".cache")))
+        .unwrap_or_else(std::env::temp_dir);
+    base.join("roomformore")
 }
 
 pub fn refresh(command: &mut Command) {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 type Props = {
   /** The quiet end of the row. */
   aside?: ReactNode;
-  /** The main button, always at the far right. */
+  /** Ends with the main button. Its slot keeps its width, so the gear never moves. */
   children: ReactNode;
   settingsOpen: boolean;
   onToggleSettings: () => void;
@@ -26,7 +26,7 @@ export function Actions({ aside, children, settingsOpen, onToggleSettings }: Pro
           <circle cx="12" cy="12" r="3" />
         </svg>
       </button>
-      {children}
+      <div className="actions-main">{children}</div>
     </footer>
   );
 }
