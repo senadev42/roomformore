@@ -1,0 +1,16 @@
+[package]
+name = "roomformore-builder"
+version = "0.1.0"
+description = "Pulls a Tauri project and builds its Windows installer"
+authors = ["senadev42"]
+edition = "2024"
+
+[lib]
+name = "builder"
+
+[[bin]]
+name = "rfm"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
