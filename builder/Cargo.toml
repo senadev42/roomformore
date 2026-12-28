@@ -3,6 +3,7 @@ name = "roomformore-builder"
 version = "0.1.0"
 description = "Pulls a Tauri project and builds its Windows installer"
 authors = ["senadev42"]
+license = "MIT"
 edition = "2024"
 
 [lib]
